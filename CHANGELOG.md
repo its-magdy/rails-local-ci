@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Parallel groups no longer raise `TypeError` when steps running at the same time share a title (upstream rails/rails@d34f692)
+- The gem now loads on Ruby 2.4; `group.rb` used syntax that needs Ruby 2.5. CI now also tests Rails 5.2 on Ruby 2.4, and Rails 6.0, 6.1 and 7.0 on Ruby 2.7
 
 ## [0.2.0] - 2026-11-02
 

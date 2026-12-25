@@ -65,6 +65,6 @@ The gem tracks Rails `main`. Current implementation is synced to commit `a26bd77
 ## Key Constraints
 
 - The namespace `ActiveSupport::ContinuousIntegration` and load path `active_support/continuous_integration` must stay exactly as-is—changing them breaks the Rails upgrade path.
-- Supported Ruby: 2.4+. Avoid syntax or stdlib features unavailable in Ruby 2.4.
+- Supported Ruby: 2.4+. Avoid syntax or stdlib features unavailable in Ruby 2.4. `Group#capture_output` therefore wraps its `rescue` in `begin`/`end`, unlike upstream; keep that when syncing. The `legacy` CI job (`gemfiles/legacy.gemfile`) tests Rails 5.2–7.0 on Ruby 2.4 and 2.7.
 - Supported Rails: 5.2–8.1 (`< 8.2`). Do not add dependencies that require Rails 8+. Bump the upper bound only after checking that the next Rails release ships every DSL feature this gem provides.
 - The gem has no runtime dependencies beyond Rails itself (no extra gems).

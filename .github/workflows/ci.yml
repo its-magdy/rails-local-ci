@@ -36,6 +36,37 @@ jobs:
       - name: Run tests
         run: bundle exec appraisal ${{ matrix.rails-version }} ruby test/continuous_integration_test.rb
 
+  # Older versions the gem supports. These use an unlocked Gemfile because the
+  # Appraisal bundles need newer Rubies.
+  legacy:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ruby-version: "2.4", rails-version: "5.2" }
+          - { ruby-version: "2.7", rails-version: "6.0" }
+          - { ruby-version: "2.7", rails-version: "6.1" }
+          - { ruby-version: "2.7", rails-version: "7.0" }
+    env:
+      BUNDLE_GEMFILE: gemfiles/legacy.gemfile
+      RAILS_VERSION: ${{ matrix.rails-version }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby ${{ matrix.ruby-version }}
+        uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
+          bundler-cache: true
+          cache-version: rails-${{ matrix.rails-version }}
+
+      - name: Run tests
+        run: bundle exec ruby test/continuous_integration_test.rb
+
   audit:
     runs-on: ubuntu-latest
 
