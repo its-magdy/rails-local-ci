@@ -38,7 +38,8 @@ test/
 - `success?` — true if all steps passed (`results` stores `[success_bool, title]` tuples)
 - `report_step(title, command, &block)` — `:nodoc:` hook used by `Group` to record results and print output
 - `colorize(text, type)` — `:nodoc:` returns ANSI-colored string; used by `Group` for progress display
-- `fail_fast?` / `failing_fast?` — `:nodoc:` checks ARGV for `-f`/`--fail-fast` and whether any failure exists
+- `fail_fast?` / `failing_fast?` — `:nodoc:` whether `-f`/`--fail-fast` was passed (set by `run` when it parses ARGV) and whether any failure exists
+- `selected_group?` / `selected_step?` — `:nodoc:` apply the `--group` / `--step` filters; also used by `Group`
 
 **`ActiveSupport::ContinuousIntegration::Group`** handles parallel execution:
 - Collects tasks via `TaskCollector` DSL (supports `step` and nested sequential `group`)
@@ -52,12 +53,14 @@ The load path placement (`active_support/continuous_integration`) is intentional
 
 ## Implementation Sync
 
-The gem tracks Rails `main`. Current implementation is synced to commit `090f5408f4f81e78cd9232f274a8c2f3624a2b43`, which includes:
+The gem tracks Rails `main`. Current implementation is synced to commit `a26bd77b6c232ce488fe64e4d5729bce22e25369`, which includes:
 - **#54693** (Mar 2025): Original `ContinuousIntegration` class
 - **#56049** (Oct 2025): Failure summary (`↳ Title failed`) at end of run
 - **#56194** (Nov 2025): Fail-fast mode (`-f` / `--fail-fast`)
 - **#56774** (Feb 2026): Parallel step groups (`group "Name", parallel: N`)
-- Follow-ups through Nov 2026: `COLORS` frozen, unused `name` param removed from `Group#execute_group`, fail-fast parallel test stabilized. Upstream RDoc→Markdown comment conversion intentionally not ported.
+- **502c7740** (Nov 2026): Group and step filtering (`-g`/`--group`, `-s`/`--step`) and `-h`/`--help`, parsed with `OptionParser`
+- **d34f692b** (Nov 2026): Fixed parallel groups raising when running steps share a title
+- Follow-ups through Dec 2026: `COLORS` frozen, unused `name` param removed from `Group#execute_group`, fail-fast parallel test stabilized. Upstream RDoc→Markdown comment conversion and `#:` type annotations intentionally not ported.
 
 ## Key Constraints
 
