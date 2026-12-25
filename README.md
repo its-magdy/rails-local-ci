@@ -208,7 +208,9 @@ Run part of your CI by name. Names must match exactly, ignoring case:
 
 Both options can be repeated. `--group` includes nested sub-groups. If nothing matches, the run exits with a non-zero status.
 
-Run `./bin/ci --help` (`-h`) to see all options. Unknown options print the usage and exit with a non-zero status.
+Run `./bin/ci --help` (`-h`) to see all options. Unknown options print the usage and exit with a non-zero status. Arguments without a flag are ignored, so use `./bin/ci --group Checks`, not `./bin/ci Checks`. To pass your own flags through to `config/ci.rb`, put them after `--`: `./bin/ci -- --my-flag`.
+
+On a filtered run, `success?` only covers the steps that ran. Keep signoff commands inside a `step` so that filters skip them too, as in [Commit Signoff](#commit-signoff).
 
 ---
 
@@ -302,7 +304,7 @@ bundle exec ruby test/continuous_integration_test.rb
 1. Remove `gem "rails-local-ci"` from your `Gemfile`
 2. Run `bundle install`
 
-`bin/ci` and `config/ci.rb` require no changes. Rails 8.2 (in development on Rails `main` as of Nov 2026) ships `ActiveSupport::ContinuousIntegration` at the same load path this gem uses, with `group`, fail-fast, filtering, and the failure summary built in.
+`bin/ci` and `config/ci.rb` require no changes. Rails 8.2 (in development on Rails `main` as of Dec 2026) ships `ActiveSupport::ContinuousIntegration` at the same load path this gem uses, with `group`, fail-fast, filtering, and the failure summary built in.
 
 ### Rails 8.1
 

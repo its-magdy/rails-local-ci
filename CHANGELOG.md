@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Synced `ActiveSupport::ContinuousIntegration` with Rails main @ a26bd77
-- Unknown command-line options now print the usage and exit with an error instead of being ignored
+- Unknown command-line options now print the usage and exit with an error instead of being ignored. If your `config/ci.rb` reads its own flags from `ARGV`, pass them after `--`: `bin/ci -- --my-flag`
 
 ### Fixed
 
