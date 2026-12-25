@@ -1,0 +1,9 @@
+# Used by the `legacy` CI job to test Ruby and Rails versions too old for the Appraisal bundles.
+# Not managed by Appraisal, and unlocked so each Ruby resolves the newest gems it supports.
+
+source "https://rubygems.org"
+
+gem "rails", "~> #{ENV.fetch("RAILS_VERSION")}.0"
+gem "minitest"
+
+gemspec path: "../"

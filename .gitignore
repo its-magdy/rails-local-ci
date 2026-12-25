@@ -15,6 +15,9 @@
 /vendor/bundle
 /lib/bundler/man/
 
+# Resolved per Ruby/Rails version in CI
+/gemfiles/legacy.gemfile.lock
+
 # IRB history
 .irbrc
 

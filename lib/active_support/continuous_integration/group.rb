@@ -126,9 +126,12 @@ module ActiveSupport
 
           success = spawn_process(command) do |output|
             File.open(log_path, "w") do |f|
-              loop { f.write(output.readpartial(8192)) }
-            rescue EOFError, Errno::EIO
-              # Expected when process exits
+              # Diverges from upstream: `rescue` directly inside a do/end block needs Ruby 2.5+.
+              begin
+                loop { f.write(output.readpartial(8192)) }
+              rescue EOFError, Errno::EIO
+                # Expected when process exits
+              end
             end
           end
 

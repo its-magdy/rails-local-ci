@@ -321,10 +321,10 @@ If you'd rather drop the gem on 8.1, replace each `group` block with the `step`s
 | 8.1   | 3.2+  | Tested |
 | 7.2   | 3.1+  | Tested |
 | 7.1   | 3.0+  | Tested |
-| 7.0   | 2.7+  | Compatible |
-| 6.1   | 2.7+  | Compatible |
-| 6.0   | 2.7+  | Compatible |
-| 5.2   | 2.4+  | Compatible |
+| 7.0   | 2.7+  | Tested |
+| 6.1   | 2.7+  | Tested |
+| 6.0   | 2.7+  | Tested |
+| 5.2   | 2.4+  | Tested |
 | 8.2+  | —     | Use built-in — remove this gem |
 
 ---
