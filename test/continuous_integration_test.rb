@@ -18,6 +18,14 @@ class ContinuousIntegrationTest < Minitest::Test
     assert_equal File.realpath(expected), File.realpath(path)
   end
 
+  # Bundler.require requires the gem by its name, and silently ignores a missing file for dashed names.
+  def test_requiring_the_gem_by_name_loads_the_class
+    lib = File.expand_path("../lib", __dir__)
+    script = 'require "rails-local-ci"; print ActiveSupport::ContinuousIntegration.instance_method(:group).source_location.first'
+    output = IO.popen([RbConfig.ruby, "-I", lib, "-e", script], err: [:child, :out], &:read)
+    assert_equal File.join(lib, "active_support/continuous_integration.rb"), output
+  end
+
   def test_successful_step
     output = capture_io { @CI.step "Success!", "true" }.to_s
     assert_match(/Success! passed/, output)

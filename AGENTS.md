@@ -17,6 +17,7 @@ bundle exec ruby test/continuous_integration_test.rb   # Run tests
 
 ```
 lib/
+  rails-local-ci.rb                                    # Loaded by Bundler.require; requires rails_local_ci
   rails_local_ci.rb                                    # Entry point; requires core class + Railtie
   active_support/continuous_integration.rb             # Core DSL class (the main implementation)
   active_support/continuous_integration/group.rb       # Parallel group executor
