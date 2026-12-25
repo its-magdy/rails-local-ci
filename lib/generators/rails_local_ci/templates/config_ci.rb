@@ -22,7 +22,7 @@ CI.run do
 
   # Optional: set a green commit status to unblock PR merge.
   # GitHub: Requires the `gh` CLI and `gh extension install basecamp/gh-signoff`.
-  # Bitbucket: Install bb-signoff (https://github.com/Mohamed-Omar96/bb-signoff).
+  # Bitbucket: Install bb-signoff (https://github.com/its-magdy/bb-signoff).
   # if success?
   #   step "Signoff: All systems go. Ready for merge and deploy.", "gh signoff"     # GitHub
   #   step "Signoff: All systems go. Ready for merge and deploy.", "bb-signoff"     # Bitbucket
