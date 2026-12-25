@@ -11,6 +11,8 @@ A Ruby gem that backports `ActiveSupport::ContinuousIntegration` (as it exists o
 ```bash
 bundle install                                          # Install dependencies
 bundle exec ruby test/continuous_integration_test.rb   # Run tests
+bundle exec appraisal install                          # Install the Rails 7.1, 7.2 and 8.1 bundles
+bundle exec appraisal rails-8.1 ruby test/continuous_integration_test.rb  # Run tests on one Rails version
 ```
 
 ## Architecture
@@ -46,7 +48,7 @@ test/
 - Collects tasks via `TaskCollector` DSL (supports `step` and nested sequential `group`)
 - Spawns a thread pool of size `parallel`; each thread dequeues and executes tasks
 - Captures output per-step via PTY (preferred, retains colors) or Open3 (fallback)
-- Writes captured output to temp files (`ci-*.log` in `Dir.tmpdir`), replays them in order after each step, then deletes them
+- Writes captured output to temp files (`ci-*.log` in `Dir.tmpdir`), replays each one as its step finishes (completion order, not declaration order), then deletes it
 - Shows a live cyan progress line (refreshed every 100ms) with running step names and elapsed time
 - Restores the previous INT signal handler on completion
 
