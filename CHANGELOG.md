@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Group and step filtering: `bin/ci --group NAME` (`-g`) and `bin/ci --step NAME` (`-s`), plus `--help` (`-h`) (upstream rails/rails@502c774)
+
+### Changed
+
+- Synced `ActiveSupport::ContinuousIntegration` with Rails main @ a26bd77
+- Unknown command-line options now print the usage and exit with an error instead of being ignored. If your `config/ci.rb` reads its own flags from `ARGV`, pass them after `--`: `bin/ci -- --my-flag`
+
+### Fixed
+
+- Parallel groups no longer raise `TypeError` when steps running at the same time share a title (upstream rails/rails@d34f692)
+
 ## [0.2.0] - 2026-11-02
 
 ### Changed

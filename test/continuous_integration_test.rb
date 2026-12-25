@@ -235,6 +235,18 @@ class ContinuousIntegrationTest < Minitest::Test
     assert_match(/System passed/, output)
   end
 
+  def test_parallel_group_with_steps_sharing_a_title
+    output = capture_io do
+      @CI.group("Checks", parallel: 2) do
+        step "Tests", "sleep 0.1"
+        step "Tests", "sleep 0.1"
+      end
+    end.to_s
+
+    assert @CI.success?
+    assert_equal 2, output.scan("Tests passed").size
+  end
+
   def test_step_restores_previous_signal_handler
     custom_handler = proc { }
     Signal.trap("INT", custom_handler)
@@ -294,6 +306,210 @@ class ContinuousIntegrationTest < Minitest::Test
     assert_equal temp_files_before, temp_files_after
   end
 
+  %w[-g --group].each do |flag|
+    define_method(:"test_#{flag.delete('-')}_flag_selects_a_group_by_exact_case_insensitive_name") do
+      output = run_ci([flag, "checks"]) do
+        step "Setup", "true"
+        group "Checks", parallel: 2 do
+          step "Style: Ruby", "true"
+          group "Tests" do
+            step "Tests: Rails", "true"
+          end
+        end
+        group "Check" do
+          step "Singular check", "true"
+        end
+      end
+
+      assert_match(/Style: Ruby passed/, output)
+      assert_match(/Tests: Rails passed/, output)
+      refute_match(/Setup passed/, output)
+      refute_match(/Singular check passed/, output)
+    end
+  end
+
+  %w[-s --step].each do |flag|
+    define_method(:"test_#{flag.delete('-')}_flag_selects_a_step_by_exact_case_insensitive_name") do
+      output = run_ci([flag, "security: gem audit"]) do
+        group "Checks", parallel: 2 do
+          step "Security: Gem audit", "true"
+          step "Security: Gem audit update", "true"
+          step "Style: Ruby", "true"
+        end
+      end
+
+      assert_match(/Security: Gem audit passed/, output)
+      refute_match(/Security: Gem audit update passed/, output)
+      refute_match(/Style: Ruby passed/, output)
+    end
+  end
+
+  def test_group_selector_scopes_multiple_step_selectors
+    output = run_ci(["--group", "checks", "--step", "style: ruby", "--step", "tests: rails", "--step", "setup"]) do
+      step "Setup", "true"
+      group "Checks", parallel: 2 do
+        step "Style: Ruby", "true"
+        step "Security: Gem audit", "true"
+        group "Tests" do
+          step "Tests: Rails", "true"
+          step "Tests: Seeds", "true"
+        end
+      end
+    end
+
+    assert_match(/Style: Ruby passed/, output)
+    assert_match(/Tests: Rails passed/, output)
+    refute_match(/Setup passed/, output)
+    refute_match(/Security: Gem audit passed/, output)
+    refute_match(/Tests: Seeds passed/, output)
+  end
+
+  def test_repeated_group_and_step_selectors_are_ored_within_type_and_anded_across_types
+    output = run_ci([
+      "--group", "style", "-g", "security",
+      "--step", "style check", "-s", "security check"
+    ]) do
+      group "Style", parallel: 2 do
+        step "Style check", "true"
+        step "Extra style check", "true"
+      end
+      group "Security", parallel: 2 do
+        step "Security check", "true"
+      end
+      group "Tests" do
+        step "Style check", "true"
+      end
+    end
+
+    assert_equal 1, output.scan(/Style check passed/).size
+    assert_match(/Security check passed/, output)
+    refute_match(/Extra style check passed/, output)
+  end
+
+  def test_step_selector_runs_steps_sharing_a_title_in_parallel_groups
+    output = run_ci(["--step", "style"]) do
+      group "Checks", parallel: 2 do
+        group "Ruby" do
+          step "Style", "sleep 0.1"
+          step "Tests", "true"
+        end
+
+        group "JavaScript" do
+          step "Style", "sleep 0.1"
+          step "Tests", "true"
+        end
+      end
+    end
+
+    assert @CI.success?
+    assert_equal 2, output.scan("Style passed").size
+    refute_match(/Tests passed/, output)
+  end
+
+  def test_group_selector_scopes_steps_sharing_a_title_across_sub_groups
+    output = run_ci(["--group", "ruby", "--step", "style"]) do
+      group "Checks", parallel: 2 do
+        group "Ruby" do
+          step "Style", "echo", "ruby-style"
+          step "Tests", "true"
+        end
+
+        group "JavaScript" do
+          step "Style", "echo", "js-style"
+          step "Tests", "true"
+        end
+      end
+    end
+
+    assert @CI.success?
+    assert_equal 1, output.scan("Style passed").size
+    assert_match(/ruby-style/, output)
+    refute_match(/js-style/, output)
+    refute_match(/Tests passed/, output)
+  end
+
+  def test_group_selector_finds_nested_groups_within_unmatched_sequential_and_parallel_groups
+    output = run_ci(["--group", "tests"]) do
+      group "Sequential checks" do
+        step "Sequential direct check", "true"
+        group "Tests" do
+          step "Sequential nested test", "true"
+        end
+      end
+
+      group "Parallel checks", parallel: 2 do
+        step "Parallel direct check", "true"
+        group "Tests" do
+          step "Parallel nested test", "true"
+        end
+      end
+    end
+
+    assert_match(/Sequential nested test passed/, output)
+    assert_match(/Parallel nested test passed/, output)
+    refute_match(/Sequential direct check passed/, output)
+    refute_match(/Parallel direct check passed/, output)
+  end
+
+  def test_filtered_run_exits_with_an_error_when_no_step_matches
+    output = with_argv(["--step", "security"]) do
+      capture_io do
+        assert_raises SystemExit do
+          @CI.run("CI", nil) do
+            step "Security: Gem audit", "true"
+          end
+        end
+      end
+    end.to_s
+
+    assert_match(/No CI steps matched/, output)
+    assert_match(/security/, output)
+    refute_match(/Security: Gem audit passed/, output)
+    refute_match(/CI passed/, output)
+  end
+
+  %w[-h --help].each do |flag|
+    define_method(:"test_#{flag.delete('-')}_flag_prints_help_without_running_ci") do
+      executed = false
+      output = with_argv([flag]) do
+        capture_io do
+          @CI.run("CI", nil) do
+            executed = true
+          end
+        end
+      end.to_s
+
+      refute executed
+      assert_match(/Usage: bin\/ci \[options\]/, output)
+      assert_match(/--group NAME/, output)
+      assert_match(/--step NAME/, output)
+      refute_match(/CI passed/, output)
+    end
+  end
+
+  def test_invalid_option_exits_with_usage
+    output = with_argv(["--unknown"]) do
+      capture_io do
+        assert_raises SystemExit do
+          @CI.run("CI", nil) { flunk "CI should not run" }
+        end
+      end
+    end.to_s
+
+    assert_match(/invalid option: --unknown/, output)
+    assert_match(/Usage: bin\/ci \[options\]/, output)
+  end
+
+  def test_fail_fast_ignores_unselected_failing_steps
+    output = run_ci(["--fail-fast", "--step", "Selected"]) do
+      step "Not selected", "false"
+      step "Selected", "true"
+    end
+
+    assert_match(/Selected passed/, output)
+    refute_match(/Not selected failed/, output)
+  end
+
   %w[-f --fail-fast].each do |flag|
     define_method(:"test_run_aborts_immediately_on_failure_with_#{flag.gsub(/^-+/, '').gsub('-', '_')}_flag") do
       output = with_argv([flag]) do
@@ -334,6 +550,12 @@ class ContinuousIntegrationTest < Minitest::Test
   end
 
   private
+    def run_ci(argv, &block)
+      with_argv(argv) do
+        capture_io { @CI.run("CI", nil, &block) }
+      end.to_s
+    end
+
     def with_argv(argv)
       original_argv = ARGV.dup
       ARGV.replace(argv)
