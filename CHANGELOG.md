@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Group and step filtering: `bin/ci --group NAME` (`-g`) and `bin/ci --step NAME` (`-s`), plus `--help` (`-h`) (upstream rails/rails@502c774)
+- `Bundler.require` now loads `ActiveSupport::ContinuousIntegration` in the app. Before, the gem had no file matching its name, so the class was only available after an explicit `require`
 
 ### Changed
 
